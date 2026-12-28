@@ -1,0 +1,36 @@
+name: Arkadas Uyumu Gercekci 3D
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Blender, ffmpeg and fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends blender ffmpeg fonts-dejavu-core
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install TTS packages
+        run: |
+          python3 -m pip install --no-cache-dir edge-tts gTTS
+
+      - name: Render 3D video
+        run: python3 -B render_3d.py
+
+      - name: Upload artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arkadas-uyumu-gercekci-3d
+          path: arkadas_uyumu_3d.mp4
