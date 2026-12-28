@@ -171,10 +171,20 @@ def main():
         seg_path = os.path.join(WORK, f"seg_{i}.mp4")
 
         print(f"[Blender] Sahne {i} ({title}) renderlaniyor...")
-        subprocess.run([
-            "blender", "--background", "--python", bl_path, "--",
-            png_path, str(r), str(g), str(b), str(i)
-        ], check=True, env=env)
+        proc = subprocess.run(
+            [
+                "blender", "--background", "--factory-startup",
+                "--python", bl_path, "--",
+                png_path, str(r), str(g), str(b), str(i),
+            ],
+            env=env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+        )
+        if proc.returncode != 0:
+            print(proc.stdout[-3000:])
+            raise subprocess.CalledProcessError(proc.returncode, proc.args)
 
         ok = make_tts(narration, mp3_path)
         dur = max(ffprobe_sec(mp3_path) + 1.0, min_dur) if ok else min_dur
