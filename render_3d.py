@@ -44,8 +44,6 @@ if 'CYCLES' in engines:
     scene.cycles.device = 'CPU'
     scene.cycles.samples = 16
     scene.cycles.use_denoising = False
-elif 'BLENDER_EEVEE_NEXT' in engines:
-    scene.render.engine = 'BLENDER_EEVEE_NEXT'
 else:
     scene.render.engine = engines[0]
 
@@ -161,9 +159,6 @@ def main():
     with open(bl_path, "w", encoding="utf-8") as f:
         f.write(BLENDER_SCRIPT)
 
-    env = os.environ.copy()
-    env.setdefault("MESA_GL_VERSION_OVERRIDE", "3.3")
-
     segments = []
     for i, (title, narration, (r, g, b), min_dur) in enumerate(SCENES):
         png_path = os.path.join(WORK, f"scene_{i}.png")
@@ -177,7 +172,6 @@ def main():
                 "--python", bl_path, "--",
                 png_path, str(r), str(g), str(b), str(i),
             ],
-            env=env,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
