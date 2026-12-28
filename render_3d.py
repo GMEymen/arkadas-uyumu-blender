@@ -18,13 +18,13 @@ WORK = "_work_3d"
 VOICE = "tr-TR-EmelNeural"
 
 SCENES = [
-    ("Giriş", "Arkadaş ortamında uyum saygı, sınır ve güvenle ayakta kalır. Bugün beş temel kurala bakıyoruz.", (0.16, 0.24, 0.42), 8.5),
+    ("Giris", "Arkadaş ortamında uyum saygı, sınır ve güvenle ayakta kalır. Bugün beş temel kurala bakıyoruz.", (0.16, 0.24, 0.42), 8.5),
     ("Kural 1", "Birinci kural: Karşındaki konuşurken sözünü kesme; önce anlamaya çalış.", (0.14, 0.36, 0.44), 10.0),
     ("Kural 2", "İkinci kural: Herkesin zamanına, alanına ve hayır deme hakkına saygı göster.", (0.18, 0.40, 0.34), 10.0),
     ("Kural 3", "Üçüncü kural: Arkadan konuşmak yerine kırgınlığı doğrudan ve sakin dile getir.", (0.42, 0.28, 0.18), 10.0),
     ("Kural 4", "Dördüncü kural: Planlara zamanında uy, yükü tek kişinin sırtına bırakma.", (0.30, 0.22, 0.44), 10.0),
     ("Kural 5", "Beşinci kural: Şakalar küçültmemeli; kırgınlık olursa içtenlikle özür dile.", (0.16, 0.34, 0.48), 10.0),
-    ("Özet", "Özetle: Dinlemek, sınır koymak ve paylaşmak dostluğu kalıcı kılar.", (0.15, 0.22, 0.38), 9.5),
+    ("Ozet", "Özetle: Dinlemek, sınır koymak ve paylaşmak dostluğu kalıcı kılar.", (0.15, 0.22, 0.38), 9.5),
 ]
 
 BLENDER_SCRIPT = """
@@ -39,11 +39,15 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 
 engines = [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties['engine'].enum_items]
-scene.render.engine = 'CYCLES' if 'CYCLES' in engines else ('BLENDER_EEVEE_NEXT' if 'BLENDER_EEVEE_NEXT' in engines else engines[0])
-if scene.render.engine == 'CYCLES':
+if 'CYCLES' in engines:
+    scene.render.engine = 'CYCLES'
     scene.cycles.device = 'CPU'
     scene.cycles.samples = 16
-    scene.cycles.use_denoising = True
+    scene.cycles.use_denoising = False
+elif 'BLENDER_EEVEE_NEXT' in engines:
+    scene.render.engine = 'BLENDER_EEVEE_NEXT'
+else:
+    scene.render.engine = engines[0]
 
 scene.render.resolution_x = 1280
 scene.render.resolution_y = 720
@@ -157,6 +161,9 @@ def main():
     with open(bl_path, "w", encoding="utf-8") as f:
         f.write(BLENDER_SCRIPT)
 
+    env = os.environ.copy()
+    env.setdefault("MESA_GL_VERSION_OVERRIDE", "3.3")
+
     segments = []
     for i, (title, narration, (r, g, b), min_dur) in enumerate(SCENES):
         png_path = os.path.join(WORK, f"scene_{i}.png")
@@ -167,7 +174,7 @@ def main():
         subprocess.run([
             "blender", "--background", "--python", bl_path, "--",
             png_path, str(r), str(g), str(b), str(i)
-        ], check=True)
+        ], check=True, env=env)
 
         ok = make_tts(narration, mp3_path)
         dur = max(ffprobe_sec(mp3_path) + 1.0, min_dur) if ok else min_dur
