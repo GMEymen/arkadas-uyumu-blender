@@ -11,10 +11,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Blender, ffmpeg and fonts
+      - name: Install Blender, EGL/GL libs, ffmpeg and fonts
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends blender ffmpeg fonts-dejavu-core
+          sudo apt-get install -y --no-install-recommends \
+            blender \
+            libegl1 \
+            libgl1 \
+            libgles2 \
+            libopengl0 \
+            libxi6 \
+            libxkbcommon0 \
+            libxrender1 \
+            ffmpeg \
+            fonts-dejavu-core
 
       - name: Setup Python
         uses: actions/setup-python@v5
