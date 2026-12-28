@@ -11,18 +11,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Blender, EGL/GL libs, ffmpeg and fonts
+      - name: Install Blender, Mesa/EGL, ffmpeg and fonts
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             blender \
             libegl1 \
+            libegl-mesa0 \
+            libgbm1 \
             libgl1 \
             libgles2 \
             libopengl0 \
             libxi6 \
             libxkbcommon0 \
             libxrender1 \
+            libsm6 \
             ffmpeg \
             fonts-dejavu-core
 
